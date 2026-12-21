@@ -49,8 +49,7 @@ Phoenix-Trade-Multi-Wallet-Tracker/
 ### 1. Clone the Repository
 
 ```bash
-git clone [https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git](https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git)
-cd Phoenix-Trade-Multi-Wallet-Tracker-
+git clone https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git && cd Phoenix-Trade-Multi-Wallet-Tracker-
 
 ```
 
