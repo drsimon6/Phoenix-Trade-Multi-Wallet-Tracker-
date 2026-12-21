@@ -1,9 +1,8 @@
-```markdown
 # Phoenix Trade Multi-Wallet Tracker 🦅
 
 A lightweight, ultra-fast asynchronous Python monitoring bot designed to track target wallets on Phoenix Trade (Solana DEX) and send instant alert notifications directly to Telegram.
 
-This project is built using pure Solana JSON-RPC API calls and `aiohttp`, making it extremely fast, resource-efficient, and free from heavy Web3 library dependencies.
+Built using pure Solana JSON-RPC API calls and `aiohttp` with zero heavy Web3 dependencies.
 
 ---
 
@@ -12,45 +11,39 @@ This project is built using pure Solana JSON-RPC API calls and `aiohttp`, making
 ```text
 Phoenix-Trade-Multi-Wallet-Tracker/
 ├── main.py
-├── config.py                  # Primary instance configuration
+├── config.py                  # Primary instance configuration (keep private)
 ├── config_high_volume.py      # (Optional) Secondary instance configuration
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-
 ```
-
----
 
 ## ✨ Features
 
-* **⚡ Ultra-Fast Asynchronous Architecture:** Powered by `asyncio` and `aiohttp` for sub-second event processing and non-blocking Telegram notifications.
-* **🔄 Dynamic Configuration Loader:** Launch multiple independent instances using different config files (e.g., `python3 main.py config_high_volume.py`).
-* **🛡️ Auto-Failover RPC Rotation:** Rotates Helius API keys and automatically switches to secondary public Solana RPCs (Solana Beta, PublicNode, Ankr) whenever a `429 Too Many Requests` rate limit occurs.
-* **🔇 Smart Anti-Spam Logging:** Suppresses log flooding during RPC rate limits, outputting concise status warnings at most once every 15 seconds.
-* **🔍 Spot & Perps Support:** Identifies transactions across both **Phoenix Spot 🦅** and **Phoenix Eternal (Perps) ⚡**.
-* **📊 Order Type Detection:** Parses transaction logs to classify intents (Limit Orders, Market Orders, Cancel Orders).
-* **📲 Rich Telegram Alerts:** Includes wallet aliases, order action types, execution status, exact timestamps, direct Solscan transaction links, and live Phoenix portfolio links.
-
----
+- ⚡ **Ultra-Fast Asynchronous Architecture:** Powered by `asyncio` and `aiohttp` with `confirmed` commitment for low-latency alerts.
+- 🆕 **Solana Transaction v0 & v1 Support:** Uses `maxSupportedTransactionVersion: 1` and inspects `accountKeys`, Address Lookup Tables (`loadedAddresses`), and CPI logs (`logMessages`).
+- 🔄 **Dynamic Configuration Loader:** Run multiple independent instances using separate config files (e.g., `python3 main.py config_high_volume.py`).
+- 🛡️ **Priority Helius Failover & Rate-Limit Control:** Tries Helius keys before public backup RPCs, caps concurrency (`Semaphore`) to reduce `429` bursts, and retries failed transaction fetches up to 5 times before skipping.
+- 💓 **Heartbeat & Anti-Spam Logging:** Prints a concise `Alive` status summary every 30 seconds and throttles repeated RPC warnings to at most once every 15 seconds.
+- 🔍 **Spot & Perps Support:** Detects both Phoenix Spot (`PhoeNiXZ8ByJGLkxNfZRnkUfjvmuYqLR89jjFHGqdXY`) and Phoenix Eternal (`EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih`).
+- 📊 **Order Type Detection:** Parses transaction logs to classify Limit Orders, Market Orders, and Cancel Orders.
+- 📲 **Safe Rich Telegram Alerts:** Escapes HTML characters in wallet names, logs Telegram API errors instead of failing silently, and includes Solscan & Phoenix portfolio links.
 
 ## 🛠️ Prerequisites
 
-* Python 3.10 or higher
-* Git installed on your system
-* A Telegram Bot (Created via [@BotFather](https://www.google.com/search?q=https://t.me/BotFather))
-* Your Telegram Chat ID (Obtained via [@userinfobot](https://www.google.com/search?q=https://t.me/userinfobot))
-* One or more Helius API Keys (Recommended for low latency)
-
----
+- Python 3.10 or higher
+- Git installed on your system
+- A Telegram Bot (created via `@BotFather`)
+- Your Telegram Chat ID (obtained via `@userinfobot`)
+- One or more Helius API Keys (recommended for low latency)
 
 ## 🚀 Quick Start (Local Setup)
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git && cd Phoenix-Trade-Multi-Wallet-Tracker-
-
+git clone [https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git](https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git)
+cd Phoenix-Trade-Multi-Wallet-Tracker-
 ```
 
 ### 2. Set Up Virtual Environment & Dependencies
@@ -59,7 +52,6 @@ git clone https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git &&
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
 ```
 
 ### 3. Create Configuration File
@@ -75,19 +67,23 @@ HELIUS_API_KEYS = [
     # "YOUR_HELIUS_API_KEY_2",
 ]
 
-# Backup Public RPCs (Auto-failover target if Helius hits 429)
+# Backup Public RPCs (Auto-failover target if Helius hits 429 or errors)
 RPC_URLS = [
     "[https://api.mainnet-beta.solana.com](https://api.mainnet-beta.solana.com)",
     "[https://solana-rpc.publicnode.com](https://solana-rpc.publicnode.com)",
-    "[https://rpc.ankr.com/solana](https://rpc.ankr.com/solana)"
+    "[https://rpc.ankr.com/solana](https://rpc.ankr.com/solana)",
 ]
 
 # Telegram Credentials
 TELEGRAM_BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN"
 TELEGRAM_CHAT_ID = "YOUR_TELEGRAM_CHAT_ID"
 
-# Polling Interval in seconds (Recommended: 2 to 3 seconds to avoid rate limits)
-POLL_INTERVAL = 3
+# Polling Interval in seconds
+# Recommended: 5 to 8 seconds for 10-15 wallets (2-3s for fewer wallets)
+POLL_INTERVAL = 5
+
+# Optional: Set True to log skipped non-Phoenix transactions and program IDs
+DEBUG = False
 
 # === Target Wallets ===
 # Format: "WALLET_ADDRESS": "ALIAS_NAME"
@@ -95,7 +91,6 @@ TARGET_WALLETS = {
     "WALLET_ADDRESS_1": "Whale 1",
     "WALLET_ADDRESS_2": "Whale 2",
 }
-
 ```
 
 ### 4. Run the Bot
@@ -106,140 +101,70 @@ python3 main.py
 
 # Or specify a custom config file
 python3 main.py config_high_volume.py
-
 ```
-
----
 
 ## 🌐 24/7 VPS Deployment (Ubuntu / Debian)
 
-Follow this beginner-friendly, step-by-step guide to deploy and run your bot 24/7 on a Linux VPS using background `screen` sessions.
-
----
-
-### Step 1: Update System & Install Required Packages
-Update your server's package repository and install essential utilities (`git`, `python3`, `pip`, `venv`, and `screen`):
+### Step 1: Update System & Install Packages
 
 ```bash
 sudo apt update && sudo apt upgrade -y
 sudo apt install git python3 python3-pip python3-venv screen -y
-
 ```
 
----
-
 ### Step 2: Clone Repository & Navigate to Directory
-
-Download the project code from GitHub and enter the project folder:
 
 ```bash
 git clone [https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git](https://github.com/drsimon6/Phoenix-Trade-Multi-Wallet-Tracker-.git)
 cd Phoenix-Trade-Multi-Wallet-Tracker-
-
 ```
-
----
 
 ### Step 3: Create & Activate Virtual Environment
 
-Set up an isolated Python environment to handle required dependencies:
-
 ```bash
-# 1. Create a virtual environment named .venv
 python3 -m venv .venv
-
-# 2. Activate the virtual environment
 source .venv/bin/activate
-
-# 3. Install required dependencies
 pip install -r requirements.txt
-
 ```
 
----
-
-### Step 4: Create Configuration Files (Before Starting Screens)
-
-Create and save your configuration file(s) before launching background processes.
-
-#### 1. Primary Configuration (`config.py`):
+### Step 4: Create Configuration Files
 
 ```bash
 nano config.py
-
 ```
 
-* Paste your configuration code into the terminal editor.
-* **How to save & exit in Nano:**
-1. Press `Ctrl + O` (Write Out)
-2. Press `Enter` (Confirm file name)
-3. Press `Ctrl + X` (Exit editor)
+Paste your settings, then save with `Ctrl + O` -> `Enter` -> `Ctrl + X`.  
+*(Optionally create `config_high_volume.py` the same way for a second instance.)*
 
+### Step 5: Launch in Background Screen Sessions
 
-
-#### 2. (Optional) High-Volume Configuration (`config_high_volume.py`):
-
-If running a separate instance for high-volume wallets:
+**Primary instance (`phoenix-normal`):**
 
 ```bash
-nano config_high_volume.py
-
-```
-
-* Paste your high-volume configuration code.
-* Save and exit using `Ctrl + O` -> `Enter` -> `Ctrl + X`.
-
----
-
-### Step 5: Launch Bot Instances in Background Screens
-
-#### Instance 1: Normal Volume Tracker (`phoenix-normal`)
-
-```bash
-# 1. Create and enter a screen session named phoenix-normal
 screen -S phoenix-normal
-
-# 2. Activate the virtual environment inside the screen
 source .venv/bin/activate
-
-# 3. Launch the bot with default config
 python3 main.py config.py
-
 ```
 
-* **Detach Screen:** Press `Ctrl + A`, then press `D`. The bot will continue running safely in the background.
+Detach safely with `Ctrl + A`, then `D`.
 
----
-
-#### Instance 2: High-Volume Tracker (`phoenix-highvol`)
+**Secondary instance (`phoenix-highvol`):**
 
 ```bash
-# 1. Create and enter a screen session named phoenix-highvol
 screen -S phoenix-highvol
-
-# 2. Activate the virtual environment inside the screen
 source .venv/bin/activate
-
-# 3. Launch the bot with high-volume config
 python3 main.py config_high_volume.py
-
 ```
 
-* **Detach Screen:** Press `Ctrl + A`, then press `D`.
+Detach safely with `Ctrl + A`, then `D`.
 
----
-
-### Step 6: Useful Screen Management Commands
+### Step 6: Screen Management Commands
 
 | Action | Command |
-| --- | --- |
-| **List all active screens** | `screen -ls` |
-| **Re-attach to normal instance** | `screen -r phoenix-normal` |
-| **Re-attach to high-volume instance** | `screen -r phoenix-highvol` |
-| **Detach from inside a screen** | Press `Ctrl + A` then press `D` |
-| **Stop all running bots** | `pkill -f main.py` |
-| **Kill a specific screen session** | `screen -XS phoenix-normal quit` |
-
-```
-
-```
+| :--- | :--- |
+| List active screens | `screen -ls` |
+| Re-attach normal instance | `screen -r phoenix-normal` |
+| Re-attach high-volume instance | `screen -r phoenix-highvol` |
+| Detach from a screen | `Ctrl + A`, then `D` |
+| Stop all bot processes | `pkill -f main.py` |
+| Kill a specific screen | `screen -XS phoenix-normal quit` |
